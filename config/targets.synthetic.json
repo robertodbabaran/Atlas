@@ -1,0 +1,62 @@
+{
+  "note": "SYNTHETIC EXAMPLE. Every number is invented to fit the synthetic sample's small invented foods. It is not advice and not a recommendation for any person. Same schema as targets.example.json.",
+  "version": 1,
+  "energy_kcal": {
+    "kind": "range",
+    "low": 630,
+    "high": 980,
+    "source": "invented for the synthetic sample, not advice"
+  },
+  "protein_g": {
+    "kind": "floor",
+    "target": 42,
+    "source": "invented for the synthetic sample, not advice"
+  },
+  "carbs_g": {
+    "kind": "range",
+    "low": 95,
+    "high": 145,
+    "source": "invented for the synthetic sample, not advice"
+  },
+  "fat_g": {
+    "kind": "ceiling",
+    "target": 27,
+    "source": "invented for the synthetic sample, not advice"
+  },
+  "fibre_g": {
+    "kind": "floor",
+    "target": 14.5,
+    "source": "invented for the synthetic sample, not advice"
+  },
+  "iron_mg": {
+    "kind": "floor",
+    "target": 6.5,
+    "source": "invented for the synthetic sample, not advice"
+  },
+  "magnesium_mg": {
+    "kind": "floor",
+    "target": 210,
+    "source": "invented for the synthetic sample, not advice"
+  },
+  "potassium_mg": {
+    "kind": "floor",
+    "target": 1550,
+    "source": "invented for the synthetic sample, not advice"
+  },
+  "sodium_mg": {
+    "kind": "ceiling",
+    "target": 880,
+    "source": "invented for the synthetic sample, not advice"
+  },
+  "zinc_mg": {
+    "kind": "floor",
+    "target": 4.8,
+    "source": "invented for the synthetic sample, not advice"
+  },
+  "vitamin_c_mg": {
+    "kind": "range",
+    "low": 27,
+    "high": 62,
+    "source": "invented for the synthetic sample, not advice"
+  }
+}
