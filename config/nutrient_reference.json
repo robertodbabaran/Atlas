@@ -1,0 +1,63 @@
+{
+  "note": "Daily reference values copied from Health Canada's Dietary Reference Intakes tables, for ONE group only: adult males aged 31 to 50 years. Reference values are for normal, apparently healthy people eating a typical mixed North American diet (Health Canada's own wording) and are not a personal target. Atlas does not use them to compute statuses; scripts/compare.py works from your targets file. A value is null when it could not be read and confirmed against the source page.",
+  "group": "Males, 31-50 y",
+  "checked": "2026-11-30",
+  "verification_note": "The vitamin C row was read under the page's explicit Males heading. The elements-table rows were read in a text extract where the Males heading row was not captured; they were identified as the block that precedes the Females block (whose iron row differs). Re-check the Males heading on the page before treating them as final.",
+  "publisher": "Health Canada, Dietary reference intakes tables (page last modified 2025-11-19 as shown on the page)",
+  "kinds": {
+    "EAR": "Estimated Average Requirement",
+    "RDA": "Recommended Dietary Allowance",
+    "AI": "Adequate Intake",
+    "UL": "Tolerable Upper Intake Level",
+    "CDRR": "Chronic Disease Risk Reduction intake"
+  },
+  "nutrients": {
+    "iron_mg": {
+      "unit": "mg/day",
+      "ear": 6,
+      "rda": 8,
+      "ul": 45,
+      "source": "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html (table: Iron, Magnesium, Manganese, Molybdenum, Nickel, Phosphorus; Males 31-50 y)"
+    },
+    "magnesium_mg": {
+      "unit": "mg/day",
+      "ear": 350,
+      "rda": 420,
+      "ul": 350,
+      "ul_note": "Health Canada UL applies to pharmacological and supplemental sources only, not intake from food and water.",
+      "source": "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html (table: Iron, Magnesium, Manganese, Molybdenum, Nickel, Phosphorus; Males 31-50 y)"
+    },
+    "zinc_mg": {
+      "unit": "mg/day",
+      "ear": 9.4,
+      "rda": 11,
+      "ul": 40,
+      "source": "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html (table: Selenium, Silicon, Vanadium, Zinc, Potassium, Sodium, Chloride, Sulfate; Males 31-50 y)"
+    },
+    "potassium_mg": {
+      "unit": "mg/day",
+      "ai": 3400,
+      "source": "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html (table: Selenium, Silicon, Vanadium, Zinc, Potassium, Sodium, Chloride, Sulfate; Males 31-50 y)"
+    },
+    "sodium_mg": {
+      "unit": "mg/day",
+      "ai": 1500,
+      "cdrr": 2300,
+      "source": "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-elements.html (table: Selenium, Silicon, Vanadium, Zinc, Potassium, Sodium, Chloride, Sulfate; Males 31-50 y)"
+    },
+    "vitamin_c_mg": {
+      "unit": "mg/day",
+      "ear": 75,
+      "rda": 90,
+      "ul": 2000,
+      "source": "https://www.canada.ca/en/health-canada/services/food-nutrition/healthy-eating/dietary-reference-intakes/tables/reference-values-vitamins.html (table: Vitamin C, Thiamin, Riboflavin, Niacin, Vitamin B6; Males 31-50 y)"
+    },
+    "calcium_mg": {
+      "unit": "mg/day",
+      "ear": null,
+      "rda": null,
+      "ul": null,
+      "source": "source unverified: the calcium column read on the elements page showed no usable values, so no value is entered. Check the Health Canada tables before filling this in."
+    }
+  }
+}
