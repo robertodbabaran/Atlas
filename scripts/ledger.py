@@ -9,16 +9,24 @@ Rules enforced here:
 - an estimate carries a range [low, high] around its amount
 - a missing amount is stored as null and stays null; it is never turned into 0
 - ids are unique, and a correction must point at an entry that exists
-- a line with a "meta" key (for example a synthetic-data note) is not an entry
+- an entry can be corrected once. To change it again, correct the correction. Two corrections
+  of the same entry would both count, so the second one is refused
+- dates must exist on the calendar, and amounts must be finite numbers
+- a line with a "meta" key and no "id" (for example a synthetic-data note) is not an entry
+
+append() checks a new entry against the file. read() makes the same checks on every line, because
+the ledger is a plain file and people edit plain files by hand.
 """
 import json
+import math
 import re
+from datetime import date
 from pathlib import Path
 
 LABELS = ("label", "weighed", "estimate", "unconfirmed")
 UNITS = ("g", "ml", "item")
 REQUIRED = ("id", "date", "slot", "food_id", "amount", "unit", "status")
-DATE_RE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+DATE_RE = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}")
 
 
 class LedgerError(ValueError):
@@ -26,7 +34,18 @@ class LedgerError(ValueError):
 
 
 def _is_number(x):
-    return isinstance(x, (int, float)) and not isinstance(x, bool)
+    return isinstance(x, (int, float)) and not isinstance(x, bool) and math.isfinite(x)
+
+
+def _is_date(x):
+    """True for a real calendar day written YYYY-MM-DD. 2099-02-30 has the shape but is not a day."""
+    if not isinstance(x, str) or not DATE_RE.fullmatch(x):
+        return False
+    try:
+        date.fromisoformat(x)
+    except ValueError:
+        return False
+    return True
 
 
 def validate(entry):
@@ -38,8 +57,8 @@ def validate(entry):
         raise LedgerError(f"missing fields: {', '.join(missing)}")
     if not isinstance(entry["id"], str) or not entry["id"]:
         raise LedgerError("id must be a non-empty string")
-    if not isinstance(entry["date"], str) or not DATE_RE.match(entry["date"]):
-        raise LedgerError("date must be YYYY-MM-DD")
+    if not _is_date(entry["date"]):
+        raise LedgerError("date must be a real day written YYYY-MM-DD")
     if entry["status"] not in LABELS:
         raise LedgerError(f"status must be one of {', '.join(LABELS)}")
     if entry["unit"] not in UNITS:
@@ -57,9 +76,22 @@ def validate(entry):
     return entry
 
 
+def _check_links(entry, ids, corrected_by):
+    """Rules that need the earlier entries: unique ids, and one correction per existing entry."""
+    if entry["id"] in ids:
+        raise LedgerError(f"id {entry['id']} is already in the ledger; ids are never reused")
+    old = entry.get("corrects")
+    if old is None:
+        return
+    if old not in ids:
+        raise LedgerError(f"corrects points at {old}, which is not in the ledger")
+    if old in corrected_by:
+        raise LedgerError(f"{old} was already corrected by {corrected_by[old]}; correct {corrected_by[old]} instead")
+
+
 def read(path):
     """Return the entries in file order. Meta lines are skipped. A bad line raises with its number."""
-    entries = []
+    entries, ids, corrected_by = [], set(), {}
     p = Path(path)
     if not p.exists():
         return entries
@@ -71,13 +103,17 @@ def read(path):
                 obj = json.loads(line)
             except json.JSONDecodeError as e:
                 raise LedgerError(f"line {n}: not valid JSON ({e.msg})") from None
-            if isinstance(obj, dict) and "meta" in obj:
+            if isinstance(obj, dict) and "meta" in obj and "id" not in obj:
                 continue
             try:
                 validate(obj)
+                _check_links(obj, ids, corrected_by)
             except LedgerError as e:
                 raise LedgerError(f"line {n}: {e}") from None
             entries.append(obj)
+            ids.add(obj["id"])
+            if "corrects" in obj:
+                corrected_by[obj["corrects"]] = obj["id"]
     return entries
 
 
@@ -85,15 +121,21 @@ def append(path, entry):
     """Validate the entry against the rules and the existing file, then add it as one new line."""
     validate(entry)
     existing = read(path)
-    ids = {e["id"] for e in existing}
-    if entry["id"] in ids:
-        raise LedgerError(f"id {entry['id']} is already in the ledger; ids are never reused")
-    if "corrects" in entry and entry["corrects"] not in ids:
-        raise LedgerError(f"corrects points at {entry['corrects']}, which is not in the ledger")
-    line = json.dumps(entry, ensure_ascii=False, sort_keys=True)
+    _check_links(entry, {e["id"] for e in existing}, {e["corrects"]: e["id"] for e in existing if "corrects" in e})
+    line = json.dumps(entry, ensure_ascii=False, sort_keys=True, allow_nan=False)
     with open(path, "a", encoding="utf-8", newline="\n") as f:
-        f.write(line + "\n")
+        f.write(("" if _ends_with_newline(path) else "\n") + line + "\n")
     return entry
+
+
+def _ends_with_newline(path):
+    """True for an empty or missing file too. A file saved by hand may lack the last newline."""
+    p = Path(path)
+    if not p.exists() or p.stat().st_size == 0:
+        return True
+    with open(p, "rb") as f:
+        f.seek(-1, 2)
+        return f.read(1) == b"\n"
 
 
 def current(entries):
