@@ -17,6 +17,8 @@ Rules:
 - Each day carries the weakest confidence label among its entries. Strongest to weakest, in the
   order the labels are published: label, weighed, estimate, unconfirmed.
 - low and high carry estimate ranges through; for other labels they equal the value.
+- Totals keep DECIMALS places. That removes float noise and nothing else: a view may round what it
+  shows, but compare.py must judge the real figure, not a rounded one.
 """
 import argparse
 import hashlib
@@ -29,6 +31,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import ledger  # noqa: E402
 
 ORDER = ("label", "weighed", "estimate", "unconfirmed")  # strongest first
+DECIMALS = 6
 
 
 def weakest(labels):
@@ -79,10 +82,10 @@ def day_totals(entries, catalogue):
     for k, a in acc.items():
         if a["missing_inputs"]:
             out[k] = {"value": None, "low": None, "high": None,
-                      "known_sum": round(a["value"], 1), "missing_inputs": a["missing_inputs"]}
+                      "known_sum": round(a["value"], DECIMALS), "missing_inputs": a["missing_inputs"]}
         else:
-            out[k] = {"value": round(a["value"], 1), "low": round(a["low"], 1),
-                      "high": round(a["high"], 1), "missing_inputs": 0}
+            out[k] = {"value": round(a["value"], DECIMALS), "low": round(a["low"], DECIMALS),
+                      "high": round(a["high"], DECIMALS), "missing_inputs": 0}
     return out
 
 
