@@ -76,6 +76,12 @@ class ExportTests(unittest.TestCase):
         en = days["2099-01-01"]["nutrients"]["energy_kcal"]
         self.assertEqual((en["low"], en["value"], en["high"]), (80.0, 100.0, 120.0))
 
+    def test_small_values_are_not_rounded_to_zero(self):
+        (self.dir / "cat.json").write_text(json.dumps({"foods": [
+            {"food_id": "a", "name": "A", "per": "100 g", "nutrients": {"vitamin_b12_mg": 0.0024}}]}), encoding="utf-8")
+        days, _ = self.run_export([e(1, "2099-01-01")])
+        self.assertEqual(days["2099-01-01"]["nutrients"]["vitamin_b12_mg"]["value"], 0.0024)
+
     def test_correction_replaces_the_old_line(self):
         days, _ = self.run_export([e(1, "2099-01-01", amount=300), e(2, "2099-01-01", amount=200, corrects="e-1")])
         self.assertEqual(days["2099-01-01"]["nutrients"]["energy_kcal"]["value"], 200.0)
