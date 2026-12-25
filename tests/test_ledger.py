@@ -81,6 +81,40 @@ class LedgerTests(unittest.TestCase):
         with self.assertRaises(ledger.LedgerError):
             ledger.append(self.path, entry(2, corrects="e-000999"))
 
+    def test_an_entry_can_be_corrected_only_once(self):
+        # Two corrections of e-000001 would both be in force, and the meal would count twice.
+        ledger.append(self.path, entry(1, amount=300))
+        ledger.append(self.path, entry(2, amount=200, corrects="e-000001"))
+        with self.assertRaisesRegex(ledger.LedgerError, "correct e-000002 instead"):
+            ledger.append(self.path, entry(3, amount=250, corrects="e-000001"))
+        ledger.append(self.path, entry(3, amount=250, corrects="e-000002"))
+        self.assertEqual([e["amount"] for e in ledger.current(ledger.read(self.path))], [250])
+
+    def test_append_after_a_file_with_no_final_newline(self):
+        self.path.write_bytes(json.dumps(entry(1)).encode("utf-8"))  # typed by hand, no newline at the end
+        ledger.append(self.path, entry(2))
+        self.assertEqual([e["id"] for e in ledger.read(self.path)], ["e-000001", "e-000002"])
+
+    def test_read_applies_the_id_and_correction_rules_to_hand_edited_files(self):
+        for second in (entry(1), entry(2, corrects="e-000999")):
+            self.path.write_text(json.dumps(entry(1)) + "\n" + json.dumps(second) + "\n", encoding="utf-8")
+            with self.assertRaisesRegex(ledger.LedgerError, "line 2"):
+                ledger.read(self.path)
+
+    def test_dates_must_exist_on_the_calendar(self):
+        for bad in ("2099-02-30", "2099-13-01", "2099-01-01\n", "20990101"):
+            with self.assertRaises(ledger.LedgerError):
+                ledger.validate(entry(1, date=bad))
+
+    def test_nan_and_infinity_are_not_amounts(self):
+        for bad in (float("nan"), float("inf")):
+            with self.assertRaises(ledger.LedgerError):
+                ledger.validate(entry(1, amount=bad))
+
+    def test_an_entry_with_a_meta_field_is_still_an_entry(self):
+        self.path.write_text(json.dumps(entry(1, meta="note")) + "\n", encoding="utf-8")
+        self.assertEqual(len(ledger.read(self.path)), 1)
+
     def test_bad_values_are_refused(self):
         for kw in ({"unit": "oz"}, {"date": "05/01/2099"}, {"amount": -1}, {"amount": "100"}, {"amount": True}):
             with self.assertRaises(ledger.LedgerError):
