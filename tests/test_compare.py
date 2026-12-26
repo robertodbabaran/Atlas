@@ -187,6 +187,17 @@ class SampleTests(unittest.TestCase):
                 if r["status"] == "missing":
                     self.assertIsNone(r["actual"])
 
+    def test_a_total_just_under_a_floor_is_under(self):
+        # 6 January in the sample has 6.48 mg of iron against a floor of 6.5. Rounded to 6.5 it would pass.
+        import export  # noqa: E402
+        sample = ROOT / "data" / "sample"
+        days, _ = export.export(sample / "ledger.synthetic.jsonl",
+                                sample / "catalogue.extended.synthetic.json", "2099-01-31")
+        targets, _ = compare.load_targets(ROOT / "config" / "targets.synthetic.json")
+        day6 = next(d for d in compare.compare(days, targets) if d["date"] == "2099-01-06")
+        iron = next(r for r in day6["rows"] if r["nutrient"] == "iron_mg")
+        self.assertEqual((iron["actual"], iron["status"]), (6.48, "under"))
+
     def test_extended_catalogue_matches_the_published_sample_foods(self):
         import make_sample  # noqa: E402
         ext = json.loads((ROOT / "data" / "sample" / "catalogue.extended.synthetic.json").read_text(encoding="utf-8"))
