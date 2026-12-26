@@ -22,7 +22,7 @@ The second line supersedes the first. Totals for 12 January use 280 g and the la
 1. A correction is a complete entry, not a patch. It repeats every field, with the fixed values.
 2. `corrects` names the id of the entry it replaces. That id must already exist.
 3. Ids are never reused, so a correction always gets a new one.
-4. Corrections can chain. If c corrects b and b corrects a, only c counts.
+4. Corrections can chain. If c corrects b and b corrects a, only c counts. An entry can be corrected once: if b already corrects a, then c must correct b. `scripts/ledger.py` refuses a second correction of a, because both would count.
 5. If the same meal was logged twice, correct the duplicate with an amount of 0 and say so in `note`. If the true amount is unknown, the correction uses `null` and the label `unconfirmed`. Zero is only for food that really was not eaten, never a stand-in for "not sure".
 6. Views and totals read only the entries still in force. Nothing generated from the ledger is edited by hand to "fix" a number.
 
