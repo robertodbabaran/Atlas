@@ -19,10 +19,8 @@ jobs:
         run: python -m unittest discover -s tests -v
       - name: Sample data matches the generator
         run: python scripts/make_sample.py --check
-      - name: Export runs on the sample
-        run: >
-          python scripts/export.py
-          --ledger data/sample/ledger.synthetic.jsonl
-          --catalogue data/sample/catalogue.synthetic.json
-          --out "$RUNNER_TEMP/atlas-out"
-          --as-of 2099-01-31
+      - name: The README quick start runs on the sample
+        run: |
+          python scripts/export.py --ledger data/sample/ledger.synthetic.jsonl --catalogue data/sample/catalogue.extended.synthetic.json --out out/ --as-of 2099-01-31
+          python scripts/compare.py --totals out/daily_totals.json --targets config/targets.synthetic.json --out out/
+          python scripts/view.py --compare out/compare.json --out out/view.html --date 2099-01-28
