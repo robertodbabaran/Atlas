@@ -1,78 +1,69 @@
 # Atlas
 
-A single ledger reconciling biometric and consumption data, and visualizing health.
+A food ledger that works like a set of books. Entries are never edited, every figure says how it was obtained, and a missing number is never turned into a zero.
 
-> **Status: early.** The repository was created on 2026-11-02. This README describes the design and what is planned. Items marked *planned* are not built yet. The first tagged release (v0.1.0) targets 2026-11-22.
+It answers one question a spreadsheet hides: *how much of today's total do I actually know?*
 
-## The idea
+**Status:** early. The ledger, export, comparison and one-day view work and are tested. The 30-day matrix and the wearable link are not built. No version has been tagged. All data in this repository is invented.
 
-Finance has bookkeeping: every transaction goes into a ledger, a catalogue defines what things are, a budget says what should happen, and reports compare budget to actual. Wearables track exercise, sleep and recovery. Almost nothing tracks food with the same discipline.
+![Targets versus actual, on synthetic data](docs/assets/view_sample.png)
 
-Atlas applies bookkeeping to health. Food is logged like transactions, checked against a standing daily budget, and reconciled with biometric data so the two can be read together.
+## Try it
 
-## What it does (design)
+Python 3.13, standard library only, nothing to install. From the repository root:
 
-| Piece | Role | Status |
+```
+python scripts/export.py --ledger data/sample/ledger.synthetic.jsonl --catalogue data/sample/catalogue.extended.synthetic.json --out out/ --as-of 2099-01-31
+python scripts/compare.py --totals out/daily_totals.json --targets config/targets.synthetic.json --out out/
+python scripts/view.py --compare out/compare.json --out out/view.html --date 2099-01-28
+python -m unittest discover -s tests
+```
+
+Open `out/view.html`. The second command prints `25 days x 11 targets compared; missing 71, over 13, under 111, within 80`. The 71 missing are the point: a tracker that fills gaps would print a confident number in each of them.
+
+## The problem
+
+I come from finance, where a total built on a guess has to say so. Food logs do not work that way. People forget to weigh things, estimate restaurant meals and leave gaps, and the app adds it all up to one confident number.
+
+Atlas borrows three controls from bookkeeping:
+
+| Control | What it does here | Where |
 |---|---|---|
-| Ledger | Append-only log of what was eaten, with a confidence label on every figure (label, weighed, estimate, unconfirmed) | planned |
-| Catalogue | Known foods and their nutrient values, each with a source | planned |
-| Standing day | The daily budget: calories, macros and micronutrients | planned |
-| Views | 7-day and 30-day budget-versus-actual for macros and micronutrients | planned |
-| 30-day matrix | A contribution-graph-style grid: green, yellow or red per day | planned |
-| Knowledge base | Cited notes on what is healthy and why | planned |
-| Wearable link | Optional module that reads your own wearable data (sleep, recovery, strain) next to the food ledger | planned |
+| Correcting entries | A mistake is fixed by a new line that names the old one. The old line stays. An entry can be corrected once, so a fix can never count twice. | `scripts/ledger.py` |
+| Evidence grade | Every entry is `label`, `weighed`, `estimate` (with a range) or `unconfirmed`. A day takes the weakest grade it contains. | `scripts/ledger.py`, `scripts/export.py` |
+| Incomplete is not zero | If one input is missing, the day's total is `null`, and the part that is known is shown beside it as `known_sum`. | `scripts/export.py` |
 
-## How it is built (design)
-
-- **Plain files.** The ledger and catalogue are JSON and JSONL. They are readable, diffable and easy to back up.
-- **One direction of data.** Source files feed one export step. Views are generated from the export and never edited by hand.
-- **Every figure carries its status.** The system never fills a gap with a guess. A missing value stays blank and flagged.
-- **Python scripts.** One script exports, one builds the views.
-
-Planned layout:
+## How it fits together
 
 ```
-Atlas/
-README.md LICENSE DISCLAIMER.md SECURITY.md CONTRIBUTING.md
-docs/ data model, data map, data flow
-knowledge/ cited entries
-config/ meal slots, nutrient references, wearable settings template
-data/sample/ invented sample data
-scripts/ export, build views, wearable link
-views/ generated pages built from sample data
+ledger.jsonl + catalogue.json --> export.py --> daily_totals.json, freshness.json
+daily_totals.json + targets    --> compare.py --> compare.json   (under, within, over, missing)
+compare.json                   --> view.py --> one static HTML page
 ```
 
-## Data and privacy
+Each step reads files and writes files, and the same inputs give the same bytes. Outputs record the SHA-256 of their inputs, so a figure can be traced to the exact ledger it came from.
 
-- This repository contains **synthetic sample data only**. No real food logs, photos, health values or wearable data are, or will be, committed.
-- If you run Atlas on your own data, keep it outside the repository.
-- Secrets such as device credentials belong in a local file that is git-ignored. Never commit them.
+## Decisions and what they cost
 
-## Wearable data
+- **A file, not a database.** Every change is a readable diff. The cost: `append` re-reads the whole ledger, and there is no lock, so it suits one writer and thousands of entries, not many writers or millions.
+- **A strict `null`.** One blank fibre value makes the whole day's fibre unknown. That is honest and it is annoying: 71 of the 275 sample cells are missing. `known_sum` is the compromise.
+- **No unit conversion.** Grams against a per-item food gives `null`, not a guess.
+- **No default targets.** You supply them. The sample targets are invented.
 
-Atlas is an independent project. It is **not affiliated with, endorsed by or sponsored by any device maker**. The optional wearable link, when built, will use your own registered developer app and your own data. Read your device maker's developer terms before using it.
+## Known gaps
 
-## Data sources
+- Catalogue values carry their own `source_status`, but the day's label looks only at the entries. A weighed portion of a food with estimated nutrients still reads `weighed`.
+- Entries are added by calling `ledger.append` from Python. There is no command line for logging yet.
+- `freshness.json` is written, but the view does not show it.
 
-Food data will come from sources that allow reuse, each credited where used:
-- USDA FoodData Central
-- Canadian Nutrient File (Health Canada)
-- Open Food Facts (ODbL), queried at runtime, not copied into this repository
+More in [docs/KNOWN_LIMITS.md](docs/KNOWN_LIMITS.md). Design notes: [data model](docs/DATA_MODEL.md), [corrections](docs/CORRECTIONS.md), [missing values](docs/MISSING_VALUES.md), [a worked two-day example](docs/WORKED_EXAMPLE_TWO_DAYS.md).
 
-## Not medical advice
+## How this was made
 
-Atlas is a bookkeeping and visualization tool. It does not provide medical, dietary or nutritional advice. Talk to a qualified clinician before changing your diet, especially if you take medication.
+I designed and directed Atlas; the code was written with AI agents. Work is built and tested privately first and then published here one file at a time by a scheduled script, so commit dates are publication dates.
 
-## Roadmap
+## Privacy, advice and licence
 
-- **v0.1.0 (target 2026-11-22):** sample data, export script, one 7-day view, the 30-day matrix
-- **Next:** tests, continuous integration, the wearable link, first cited knowledge entries
-- **Later:** a documentation page and a second release
-
-## Licence
-
-No licence has been chosen yet, so all rights are reserved for now. A licence will be added before v0.1.0.
-
-## Author
+Only synthetic data is, or will be, committed. If you use your own data, keep it outside the repository. Atlas is a bookkeeping tool and gives no medical or dietary advice ([DISCLAIMER.md](DISCLAIMER.md)). It is not affiliated with any device maker. No licence has been chosen yet, so all rights are reserved for now.
 
 Roberto Babaran, Toronto
