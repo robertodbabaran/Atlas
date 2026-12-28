@@ -245,6 +245,7 @@ private/
 personal/
 inbox/
 exports/
+/out/
 food_log*.jsonl
 !data/sample/food_log.sample.jsonl
 known_foods*.json
