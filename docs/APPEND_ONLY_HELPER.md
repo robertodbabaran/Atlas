@@ -1,6 +1,6 @@
 # Append-only helper pattern
 
-Any script that adds lines to a ledger should follow four habits. `scripts/ledger.py` is the reference implementation.
+Any script that adds lines to a ledger should follow four habits. `scripts/ledger.py` implements habits 3 and 4. It has no command line, no backup step and no `--dry-run` flag yet, so a script that calls it has to do 1 and 2 itself.
 
 1. **Backup first.** Before the first write in a run, copy the file to a dated backup beside it. If the copy fails, stop.
 2. **Dry run.** A `--dry-run` flag prints the lines that would be added and exits without writing. Use it whenever you are unsure.
