@@ -1,6 +1,6 @@
 # Data model
 
-Status: design. Nothing here is built yet. All examples use invented values.
+Status: sections 1, 2, 3 and 5 are built and tested, and so are the daily totals and the 7-day table in section 4. The 30-day view, the matrix and section 6 are planned. All examples use invented values.
 
 Atlas keeps health data the way a bookkeeper keeps money: an append-only ledger, a catalogue that defines the things in it, a budget, and reports that compare budget to actual.
 
@@ -31,7 +31,7 @@ One record per food. Each nutrient value carries its source, so a reader can che
 | `per` | Basis of the values | `100 g` |
 | `nutrients` | Map of nutrient to value and unit | `{"energy_kcal": 116, "protein_g": 9.0}` |
 | `source` | Where the values came from | `reference database name and record id` |
-| `source_status` | `label`, `database` or `estimate` | `database` |
+| `source_status` | `label`, `database` or `estimate`. Recorded only: the export does not use it yet | `database` |
 
 ## 3. Standing day (the budget)
 
@@ -52,7 +52,7 @@ Every number shown carries one of four labels:
 - `estimate`: judged by eye or from a photo, with a range
 - `unconfirmed`: entered without a check
 
-A total inherits the weakest label among its inputs. A missing value stays blank and is flagged. Atlas never fills a gap with a guess.
+A day's total inherits the weakest label among that day's entries. A missing value stays blank and is flagged. Atlas never fills a gap with a guess.
 
 ## 6. Biometrics link (optional, later)
 
