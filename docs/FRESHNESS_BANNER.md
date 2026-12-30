@@ -1,6 +1,6 @@
 # Freshness banner
 
-Status: design. The export that produces it is planned for v0.1.
+Status: `scripts/export.py` writes the freshness file. The banner itself is not built: `scripts/view.py` does not read the file yet.
 
 A view built from old data looks exactly like a view built from today's data. The freshness banner is there so it does not. Every generated view opens with one line that says how current its inputs are, and turns into a warning when they are not.
 
