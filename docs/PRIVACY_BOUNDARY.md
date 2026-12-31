@@ -14,13 +14,13 @@ Atlas is a bookkeeping system for food and biometric data. The code and the docu
 ## What the repository holds instead
 
 - Documents that describe the design: the data model, the file formats, the confidence labels and the day-quality rule.
-- Planned: invented sample data, clearly named as synthetic, generated from a fixed seed so anyone can reproduce it.
-- Planned: scripts that read your files from a folder you name, outside the repository.
+- Invented sample data, clearly named as synthetic, generated from a fixed seed so anyone can reproduce it.
+- Scripts that read your files from paths you give them, so your data can stay outside the repository.
 
 ## How you keep your own data out
 
 1. Keep your ledger, catalogue and exports in a folder that is not inside a clone of this repository.
-2. When the scripts land, pass them that folder's paths. They will take paths as arguments and never assume one.
+2. Pass the scripts that folder's paths. They take paths as arguments.
 3. Before you commit anything, read the diff once and run a secret scanner over it.
 4. If you do find real data in a commit, treat it as leaked: rotate any token, and follow SECURITY.md.
 
