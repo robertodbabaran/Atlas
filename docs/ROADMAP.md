@@ -1,6 +1,6 @@
 # Roadmap
 
-Atlas is early. The README lists what exists. This page lists where it is going. Dates are targets and move if the work does.
+Atlas is early. The README lists what exists. v0.1 is late: the 30-day view, the matrix and a licence are still outstanding, so no release has been tagged. This page lists where it is going. Dates are targets and move if the work does.
 
 | Milestone | Target | What it delivers |
 |---|---|---|
