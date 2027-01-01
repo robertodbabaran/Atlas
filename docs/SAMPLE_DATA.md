@@ -6,7 +6,7 @@ Atlas ships sample data so the views and the matrix can be run and tested. Sampl
 
 1. A small generator script creates a 30-day ledger from fixed random seeds, so results are reproducible.
 2. Foods, amounts and dates are fictional. Dates are in a clearly fictional range.
-3. Biometric sample rows are generated from simple distributions, with day-to-day correlation, and rounded.
+3. Planned: biometric sample rows, generated from simple distributions with day-to-day correlation, and rounded.
 4. Every sample file is labelled as synthetic in its name and in a note at the top.
 
 ## Checks before a sample file is published
@@ -14,7 +14,7 @@ Atlas ships sample data so the views and the matrix can be run and tested. Sampl
 - No row matches or nearly matches any real record.
 - No real date, name, place, device identifier or account identifier appears.
 - Values are rounded so exact real figures cannot be recovered.
-- The file passes the repository's secret and personal-data scan.
+- The file passes a secret and personal-data scan before it is published. The scan is not part of this repository.
 - A person reads the file once before it is added.
 
 ## What does not belong here
