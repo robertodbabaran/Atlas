@@ -6,17 +6,16 @@ A page or chart built from a ledger should receive sums, not entries. The export
 
 - One row per day with the total for each measure.
 - For each total, `known_sum` and a count of inputs that were missing.
-- A freshness file with the time the export last ran and the newest ledger date it saw.
+- A freshness file with the `--as-of` date the export was run for and the newest ledger date it saw.
 
 ## What it never writes
 
 - Item names, notes, or free text from the ledger.
 - Individual entry ids.
-- Any field that was not named in the export's field list.
 
 ## Why
 
-A page that never receives item names cannot leak them. The boundary is enforced by the export's field list, not by good intentions in the page code.
+A page that never receives item names cannot leak them. The export builds each day's record from totals only, so there is nothing to strip out later.
 
 ## Missing values
 
